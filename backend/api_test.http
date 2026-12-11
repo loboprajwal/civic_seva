@@ -1,0 +1,113 @@
+### 1. Register a Citizen User
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "citizenjoe",
+  "email": "joe@example.com",
+  "password": "password123",
+  "role": "CITIZEN",
+  "phoneNumber": "+123456789"
+}
+
+### 2. Login Citizen User (To get JWT Token)
+# Run this, copy the "token" value from the response, and paste it in <YOUR_TOKEN> below.
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "joe@example.com",
+  "password": "password123"
+}
+
+### 3. Create an Issue (Grievance)
+# Replace <YOUR_TOKEN> with the actual token copied from Step 2
+POST http://localhost:5000/api/issues
+Content-Type: application/json
+Authorization: Bearer <YOUR_TOKEN>
+
+{
+  "title": "Overflowing Sewage near Park Entrance",
+  "description": "Dirty water is leaking on the pavement. Smells terrible and is a health hazard.",
+  "category": "HYGIENE",
+  "severity": "High",
+  "address": "Sector 4 public park, Delhi",
+  "latitude": 28.6139,
+  "longitude": 77.2090
+}
+
+### 4. Read All Issues (Find the _id of the issue you just created)
+# Note: You can check the "_id" parameter in the JSON output list!
+GET http://localhost:5000/api/issues
+
+### 5. Read Single Issue by ID (Replace <ISSUE_ID> with the "_id" value from Step 4)
+GET http://localhost:5000/api/issues/<ISSUE_ID>
+
+### 6. Update Issue Status to RESOLVED (Requires JWT Token & replaces <ISSUE_ID> with actual ID)
+# Replace <YOUR_TOKEN> and <ISSUE_ID> with actual values
+PUT http://localhost:5000/api/issues/<ISSUE_ID>
+Content-Type: application/json
+Authorization: Bearer <YOUR_TOKEN>
+
+{
+  "status": "RESOLVED",
+  "resolutionDescription": "Cleared the pipeline blocks. Area cleaned.",
+  "resolutionProof": "https://res.cloudinary.com/demo/image/upload/v1/sewage_cleared.jpg"
+}
+
+### 7. Register an Admin (For Testing Admin Controls)
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "adminseva",
+  "email": "admin@example.com",
+  "password": "adminpassword",
+  "role": "ADMIN",
+  "phoneNumber": "+987654321"
+}
+
+### 8. Login Admin
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "adminpassword"
+}
+
+### 9. Get Admin Dashboard Analytics Stats
+# Replace <ADMIN_TOKEN> with token from Step 8 response
+GET http://localhost:5000/api/admin/analytics/stats
+Authorization: Bearer <ADMIN_TOKEN>
+
+### 10. Register a Department Officer via Admin Console
+# Replace <ADMIN_TOKEN> with token from Step 8 response
+POST http://localhost:5000/api/admin/officers
+Content-Type: application/json
+Authorization: Bearer <ADMIN_TOKEN>
+
+{
+  "username": "water_officer_delhi",
+  "email": "water_officer@delhi.gov",
+  "password": "officerpassword",
+  "department": "WATER"
+}
+
+### 11. Reassign Issue Category/Severity via Admin Console
+# Replace <ADMIN_TOKEN> and <ISSUE_ID> with actual values
+PUT http://localhost:5000/api/admin/issues/<ISSUE_ID>/reassign
+Content-Type: application/json
+Authorization: Bearer <ADMIN_TOKEN>
+
+{
+  "category": "WATER",
+  "severity": "Critical",
+  "status": "OPEN"
+}
+
+### 12. Fetch System Audit Logs
+# Replace <ADMIN_TOKEN> with token from Step 8 response
+GET http://localhost:5000/api/admin/audit-logs
+Authorization: Bearer <ADMIN_TOKEN>
+
